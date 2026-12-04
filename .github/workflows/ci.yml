@@ -1,0 +1,23 @@
+name: Python CI
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build compiled Python package
+        run: python -c "from zipfile import PyZipFile; z = PyZipFile('sample.zip', 'w'); z.writepy('src/sample'); z.close()"
+
+      - name: Run five unit tests against the build
+        env:
+          PYTHONPATH: sample.zip
+        run: python -m unittest discover -s ci_tests -p 'test_*.py' -v
