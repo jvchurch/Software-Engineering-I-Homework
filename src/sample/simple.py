@@ -1,2 +1,2 @@
 def add_one(number):
-    return number + 1
+    return abs(number) + 1
